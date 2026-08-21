@@ -1,0 +1,28 @@
+2026-08-21 17:45:04,075 [INFO] claim_doc_gen: [router] '2 medical claim PDFs' -> domain=medical_claim count=2 notes=''
+2026-08-21 17:45:04,075 [INFO] claim_doc_gen: [generate] produced 2 medical_claim instance(s)
+2026-08-21 17:45:04,088 [INFO] claim_doc_gen: [render] wrote C:\Users\rahul\AppData\Local\Temp\pytest-of-rahul\pytest-0\test_full_pipeline_produces_on0\medical_claim_MC-2024-00417_a557cd.pdf
+2026-08-21 17:45:04,099 [INFO] claim_doc_gen: [render] wrote C:\Users\rahul\AppData\Local\Temp\pytest-of-rahul\pytest-0\test_full_pipeline_produces_on0\medical_claim_MC-2024-00999_5a04ad.pdf
+2026-08-21 17:45:04,113 [INFO] claim_doc_gen: [router] 'an auto insurance claim' -> domain=auto_insurance_claim count=1 notes=''
+2026-08-21 17:45:04,115 [INFO] claim_doc_gen: [generate] produced 1 auto_insurance_claim instance(s)
+2026-08-21 17:45:04,126 [INFO] claim_doc_gen: [render] wrote C:\Users\rahul\AppData\Local\Temp\pytest-of-rahul\pytest-0\test_full_pipeline_routes_to_t0\auto_insurance_claim_AC-2024-08821_42038a.pdf
+2026-08-21 18:05:46,683 [INFO] claim_doc_gen: [router] '2 medical claim PDFs' -> skill=medical_claim domain='Medical Claim' count=2 notes=''
+2026-08-21 18:05:46,685 [INFO] claim_doc_gen: [generate] produced 2 'Medical Claim' instance(s)
+2026-08-21 18:05:46,697 [INFO] claim_doc_gen: [render] wrote C:\Users\rahul\AppData\Local\Temp\pytest-of-rahul\pytest-1\test_full_pipeline_produces_on0\medical_claim_MC-2024-00417_74144e.pdf
+2026-08-21 18:05:46,707 [INFO] claim_doc_gen: [render] wrote C:\Users\rahul\AppData\Local\Temp\pytest-of-rahul\pytest-1\test_full_pipeline_produces_on0\medical_claim_MC-2024-00999_132df5.pdf
+2026-08-21 18:05:46,724 [INFO] claim_doc_gen: [router] 'a home insurance claim' -> skill=NONE (fallback) domain='Home Insurance Claim' count=1 notes=''
+2026-08-21 18:05:46,726 [INFO] claim_doc_gen: [generate] produced 1 'Home Insurance Claim' instance(s)
+2026-08-21 18:05:46,732 [INFO] claim_doc_gen: [render] wrote C:\Users\rahul\AppData\Local\Temp\pytest-of-rahul\pytest-1\test_full_pipeline_falls_back_0\home_insurance_claim_HC-2024-00111_6b7273.pdf
+2026-08-21 18:06:24,020 [INFO] claim_doc_gen: [router] '2 medical claim PDFs' -> skill=medical_claim domain='Medical Claim' count=2 notes=''
+2026-08-21 18:06:24,021 [INFO] claim_doc_gen: [generate] produced 2 'Medical Claim' instance(s)
+2026-08-21 18:06:24,044 [INFO] claim_doc_gen: [render] wrote C:\Users\rahul\AppData\Local\Temp\pytest-of-rahul\pytest-2\test_full_pipeline_produces_on0\medical_claim_MC-2024-00417_4370da.pdf
+2026-08-21 18:06:24,062 [INFO] claim_doc_gen: [render] wrote C:\Users\rahul\AppData\Local\Temp\pytest-of-rahul\pytest-2\test_full_pipeline_produces_on0\medical_claim_MC-2024-00999_59575a.pdf
+2026-08-21 18:06:24,084 [INFO] claim_doc_gen: [router] 'a home insurance claim' -> skill=NONE (fallback) domain='Home Insurance Claim' count=1 notes=''
+2026-08-21 18:06:24,085 [INFO] claim_doc_gen: [generate] produced 1 'Home Insurance Claim' instance(s)
+2026-08-21 18:06:24,094 [INFO] claim_doc_gen: [render] wrote C:\Users\rahul\AppData\Local\Temp\pytest-of-rahul\pytest-2\test_full_pipeline_falls_back_0\home_insurance_claim_HC-2024-00111_0e524a.pdf
+2026-08-21 18:08:44,435 [INFO] claim_doc_gen: [router] '2 medical claim PDFs' -> skill=medical_claim domain='Medical Claim' count=2 notes=''
+2026-08-21 18:08:44,436 [INFO] claim_doc_gen: [generate] produced 2 'Medical Claim' instance(s)
+2026-08-21 18:08:44,450 [INFO] claim_doc_gen: [render] wrote C:\Users\rahul\AppData\Local\Temp\pytest-of-rahul\pytest-3\test_full_pipeline_produces_on0\medical_claim_MC-2024-00417_a364dc.pdf
+2026-08-21 18:08:44,459 [INFO] claim_doc_gen: [render] wrote C:\Users\rahul\AppData\Local\Temp\pytest-of-rahul\pytest-3\test_full_pipeline_produces_on0\medical_claim_MC-2024-00999_9a231d.pdf
+2026-08-21 18:08:44,475 [INFO] claim_doc_gen: [router] 'a home insurance claim' -> skill=NONE (fallback) domain='Home Insurance Claim' count=1 notes=''
+2026-08-21 18:08:44,476 [INFO] claim_doc_gen: [generate] produced 1 'Home Insurance Claim' instance(s)
+2026-08-21 18:08:44,482 [INFO] claim_doc_gen: [render] wrote C:\Users\rahul\AppData\Local\Temp\pytest-of-rahul\pytest-3\test_full_pipeline_falls_back_0\home_insurance_claim_HC-2024-00111_9c4d48.pdf
