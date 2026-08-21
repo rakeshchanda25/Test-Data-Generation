@@ -1,6 +1,10 @@
 ---
 name: auto_insurance_claim
 description: Generate a synthetic auto insurance claim document — a vehicle accident, damage assessment, and repair/claim amounts. Use for requests mentioning auto, car, vehicle, accident, collision, driver, VIN, fender bender, car insurance, motor, or crash.
+required_fields:
+  - Policyholder Name
+  - Accident Date
+  - Claim Status
 ---
 
 # Auto Insurance Claim

@@ -1,6 +1,11 @@
 ---
 name: medical_claim
 description: Generate a synthetic medical insurance claim document — a patient visit, diagnosis codes, and procedures billed to an insurer. Use for requests mentioning medical, hospital, doctor, patient, diagnosis, procedure, health insurance, healthcare, clinic, physician, ICD, or CPT.
+required_fields:
+  - Patient Name
+  - Provider Name
+  - Date of Service
+  - Claim Status
 ---
 
 # Medical Claim

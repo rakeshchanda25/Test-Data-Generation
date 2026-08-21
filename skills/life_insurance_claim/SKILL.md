@@ -1,6 +1,11 @@
 ---
 name: life_insurance_claim
 description: Generate a synthetic life insurance claim document — a death benefit claim filed by a beneficiary against a policy. Use for requests mentioning life insurance, beneficiary, death, deceased, policyholder, death benefit, face value, term life, or whole life.
+required_fields:
+  - Policyholder Name
+  - Beneficiary Name
+  - Date of Death
+  - Claim Status
 ---
 
 # Life Insurance Claim

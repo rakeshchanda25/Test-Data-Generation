@@ -22,10 +22,11 @@ import yaml
 from andromeda import HumanMessage
 from andromeda.core.agent import Agent
 
-from config import MAX_CONCURRENT_GENERATIONS, get_agent
+from config import MAX_CONCURRENT_GENERATIONS, get_agent, logger
 from models import GeneratedClaimDocument, RouterDecision
 
 SKILLS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "skills")
+MAX_GENERATION_ATTEMPTS = 3  # retries when a required field is missing, before giving up
 
 
 # =============================================================================
@@ -38,6 +39,9 @@ class Skill:
     description: str
     instructions: str
     source_path: str
+    required_fields: tuple[str, ...] = ()  # a HARD mandate: every generated document for this
+    # skill must include a field with each of these labels (from the user's request or invented)
+    # - declared in SKILL.md's frontmatter, enforced in code below, not just prompted for.
 
 
 def _parse_skill_md(path: str) -> Skill:
@@ -55,7 +59,15 @@ def _parse_skill_md(path: str) -> Skill:
     if not name or not description:
         raise ValueError(f"{path} frontmatter must include both 'name' and 'description'")
 
-    return Skill(name=name, description=description, instructions=body.strip(), source_path=path)
+    required_fields = tuple(frontmatter.get("required_fields") or ())
+
+    return Skill(
+        name=name,
+        description=description,
+        instructions=body.strip(),
+        source_path=path,
+        required_fields=required_fields,
+    )
 
 
 def discover_skills(skills_dir: str = SKILLS_DIR) -> dict[str, Skill]:
@@ -149,7 +161,16 @@ Follow the domain-specific instructions below for what fields and rules apply.""
 
 def _build_prompt(domain_label: str, matched_skill_name: str | None) -> str:
     if matched_skill_name and matched_skill_name in SKILLS:
-        domain_instructions = SKILLS[matched_skill_name].instructions
+        skill = SKILLS[matched_skill_name]
+        domain_instructions = skill.instructions
+        if skill.required_fields:
+            domain_instructions += (
+                "\n\n## Required fields (mandatory)\n\nThis document MUST include a key-value "
+                "field for each of the following, in addition to anything else you add: "
+                + ", ".join(skill.required_fields)
+                + ". Fill each from the user's request if they specified it, otherwise invent a "
+                "plausible synthetic value - never omit one of these."
+            )
     else:
         domain_instructions = (
             f'No specific skill is defined yet for the "{domain_label}" domain. Use your best '
@@ -157,6 +178,20 @@ def _build_prompt(domain_label: str, matched_skill_name: str | None) -> str:
             f"this kind of claim/document, consistent with how such documents usually look."
         )
     return f"{OUTPUT_CONTRACT}\n\n---\n\n{domain_instructions}"
+
+
+def _missing_required_fields(document: GeneratedClaimDocument, required_fields: tuple[str, ...]) -> list[str]:
+    """The actual enforcement - prompt text alone is only a request, this
+    is the hard check. Compares normalized (trimmed, lowercased) field
+    labels across every key-value section against the skill's mandate."""
+    if not required_fields:
+        return []
+    present = {
+        field.label.strip().lower()
+        for section in document.sections
+        for field in section.fields
+    }
+    return [rf for rf in required_fields if rf.strip().lower() not in present]
 
 
 def build_generation_agent(domain_label: str, matched_skill_name: str | None) -> Agent:
@@ -169,15 +204,53 @@ def build_generation_agent(domain_label: str, matched_skill_name: str | None) ->
 
 
 async def _generate_one(
-    domain_label: str, notes: str, agent: Agent, index: int, semaphore: asyncio.Semaphore
+    domain_label: str,
+    notes: str,
+    agent: Agent,
+    index: int,
+    semaphore: asyncio.Semaphore,
+    required_fields: tuple[str, ...] = (),
 ) -> GeneratedClaimDocument:
     async with semaphore:
         user_message = (
             f"Generate one synthetic {domain_label} document (instance #{index + 1})."
             + (f" Specific request from the user: {notes}" if notes else "")
         )
-        result = await agent.ainvoke([HumanMessage(content=user_message)])
-        return result if isinstance(result, GeneratedClaimDocument) else GeneratedClaimDocument.model_validate(result)
+        messages = [HumanMessage(content=user_message)]
+
+        document = None
+        missing: list[str] = []
+        for attempt in range(1, MAX_GENERATION_ATTEMPTS + 1):
+            result = await agent.ainvoke(messages)
+            document = result if isinstance(result, GeneratedClaimDocument) else GeneratedClaimDocument.model_validate(result)
+
+            missing = _missing_required_fields(document, required_fields)
+            if not missing:
+                return document
+
+            messages.append(
+                HumanMessage(
+                    content=(
+                        f"Your previous response was missing these mandatory required fields: "
+                        f"{', '.join(missing)}. Regenerate the full document, keeping everything "
+                        f"you already produced, but adding a field for each missing one with a "
+                        f"realistic value."
+                    )
+                )
+            )
+            logger.warning(
+                f"[generate] {domain_label} instance #{index + 1} attempt {attempt}/"
+                f"{MAX_GENERATION_ATTEMPTS} missing required fields: {missing}"
+            )
+
+        # Exhausted retries - hand back the last attempt rather than failing the whole
+        # request (a document missing a couple of mandatory fields is still useful dummy
+        # data), but never silently: the gap is logged for every instance that hits this.
+        logger.warning(
+            f"[generate] {domain_label} instance #{index + 1} still missing required fields "
+            f"after {MAX_GENERATION_ATTEMPTS} attempts: {missing}"
+        )
+        return document
 
 
 async def agenerate_instances(
@@ -188,7 +261,8 @@ async def agenerate_instances(
     agent: Agent | None = None,
 ) -> list[GeneratedClaimDocument]:
     agent = agent or build_generation_agent(domain_label, matched_skill_name)
+    required_fields = SKILLS[matched_skill_name].required_fields if matched_skill_name in SKILLS else ()
     semaphore = asyncio.Semaphore(MAX_CONCURRENT_GENERATIONS)
     return await asyncio.gather(
-        *(_generate_one(domain_label, notes, agent, i, semaphore) for i in range(count))
+        *(_generate_one(domain_label, notes, agent, i, semaphore, required_fields) for i in range(count))
     )
